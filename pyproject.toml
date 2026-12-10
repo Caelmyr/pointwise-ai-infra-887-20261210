@@ -1,0 +1,6 @@
+[project]
+name = "turntable"
+version = "0.1.0"
+description = "Stop-motion rotary reference and motion tape workstation"
+requires-python = ">=3.11"
+dependencies = []

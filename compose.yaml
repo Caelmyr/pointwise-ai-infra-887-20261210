@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:18690:8080"
+    volumes:
+      - reel-journal:/ledger
+volumes:
+  reel-journal:
