@@ -17,22 +17,36 @@ class TestMoves(Sample):
         self.assertEqual(away['path'],[5,4,3,2,1])
         self.assertEqual(clockwise['protected'],[0])
         self.assertEqual(away['protected'],[])
+        self.assertTrue(clockwise['blackout_required'])
+        self.assertTrue(clockwise['feasible'])
+        self.assertTrue(away['feasible'])
         self.assertEqual(away['stabilize'],2)
         self.assertTrue(away['changes_direction'])
         output = standard_tape(self.geometry,dict(dial='spinner',offset=1),self.pose,0,21)
-        self.assertEqual(output['warnings'],['monitoring-overlap'])
+        self.assertEqual(output['warnings'],['monitoring-blackout-through-protected-zone'])
+        self.assertEqual(output['disposition'],'blackout')
         self.assertEqual(output['entries'][-1],dict(command='expose',tick=1,value=21))
+        # The downloaded tape itself switches the light off before the guard.
+        self.assertEqual(output['entries'],[
+            dict(command='move',tick=7,value=1),
+            dict(command='light',tick=7,value=0),
+            dict(command='move',tick=0,value=1),
+            dict(command='move',tick=1,value=1),
+            dict(command='light',tick=1,value=1),
+            dict(command='expose',tick=1,value=21),
+        ])
 
-    def test_consumer_confirms_forecast_against_actual_motion_pulses(self):
+    def test_blackout_compiler_tape_executes_without_incidents_and_restores_light(self):
         program = standard_tape(self.geometry,dict(dial='spinner',offset=1),self.pose,0,21)
         motion = execute(self.geometry,self.pose,program['entries'])
         self.assertEqual(motion['elapsed'],3)
         self.assertEqual(motion['final']['frame'],21)
         self.assertEqual(motion['final']['tick'],1)
-        self.assertEqual(motion['incidents'],[dict(row=2,tick=0,reason='light-through-zone')])
+        self.assertTrue(motion['final']['light'])
+        self.assertEqual(motion['incidents'],[])
         self.assertEqual(motion['exposures'][0]['tick'],1)
         self.assertEqual(self.pose['tick'],6)
-        self.assertEqual(blackout_windows(motion),[])
+        self.assertEqual(blackout_windows(motion),[dict(start=1,stop=3,ticks=2,resumed=True)])
 
     def test_machine_probe_verifies_light_commands_and_measured_interruption(self):
         encode = lambda action,tick,value: dict(command=action,tick=tick,value=value)

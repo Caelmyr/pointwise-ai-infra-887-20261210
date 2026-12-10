@@ -49,6 +49,8 @@ class Board:
             '/dial/markers': (False,lambda key,first,second: discriminators(library.dial(key),first,second)),
             '/dial/symmetries': (False,lambda key,bands=None: library.dial(key).symmetry(bands)),
             '/scan/deposit': (True,library.put),
+            '/scan/deposit-windows': (True,lambda **body: library.put_windows(body['name'],body['dial'],body['windows'])),
+            '/scan/reduce': (False,lambda dial,windows: library.reduce(dial,windows)),
             '/scan/from-csv': (True,lambda name,dial,text: library.put(name,dial,csv_decode(text))),
             '/scan/csv': (False,lambda name: dict(csv=csv_encode(library.hits(name)[1]))),
             '/scan/read': (False,library.read),

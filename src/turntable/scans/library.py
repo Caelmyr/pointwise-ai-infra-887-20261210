@@ -5,6 +5,7 @@ import json
 
 from ..dial import Dial, text_key
 from .observations import Hit, crosscheck, screen, summary
+from .windows import reduce_windows
 
 
 def token(value):
@@ -38,6 +39,25 @@ class Library:
         if self.scans.setdefault(name,stored)!=stored:
             raise ValueError('scan ID already holds other data')
         return self.read(name)
+
+    def put_windows(self,name,dial,windows):
+        """Reduce overlapping/unequal windows, then store the canonical scan."""
+        name = text_key(name)
+        reference = self.dial(dial)
+        hits, evidence = reduce_windows(reference,windows)
+        stored = dict(dial=dial,rows=[item.json() for item in hits],
+                      windows=dict(window_count=len(evidence['windows']),
+                                   raw_rows=evidence['raw_rows'],
+                                   repeated_observations=evidence['repeated_observations']))
+        stored['digest'] = token(stored)
+        if self.scans.setdefault(name,stored)!=stored:
+            raise ValueError('scan ID already holds other data')
+        return self.read(name) | dict(reduction=evidence)
+
+    def reduce(self,dial,windows):
+        reference = self.dial(dial)
+        hits, evidence = reduce_windows(reference,windows)
+        return dict(dial=dial,**evidence)
 
     def hits(self,name):
         name = text_key(name)

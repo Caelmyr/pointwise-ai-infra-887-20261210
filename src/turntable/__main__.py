@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .board import Notebook
-from .replay import benchmark, demo, fuzz
+from .replay import benchmark, continuation, demo, fuzz
 from .transport import run_server
 
 
@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--journal',default='reels.json')
     commands = parser.add_subparsers(dest='command',required=True)
     commands.add_parser('demo')
+    commands.add_parser('resume')
     listen = commands.add_parser('serve')
     listen.add_argument('--bind',default='127.0.0.1')
     listen.add_argument('--port',type=int,default=8080)
@@ -45,6 +46,8 @@ def main():
             result = fuzz(args.count,args.trials,args.seed)
         elif args.command=='demo':
             result = demo(call)
+        elif args.command=='resume':
+            result = continuation(call)
         elif args.command=='load-scan':
             with args.csv.open(encoding='utf-8') as handle:
                 result = call('/scan/from-csv',dict(name=args.name,dial=args.reference,text=handle.read(1048577)))

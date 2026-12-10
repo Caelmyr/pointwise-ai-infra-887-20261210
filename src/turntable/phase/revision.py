@@ -11,6 +11,8 @@ def certify(library,state,name,scan,offset,operator):
     dial, hits = library.hits(scan)
     offset = dial.tick(offset)
     fitted = fit_phase(dial,hits)
+    if len(fitted['best'])!=1:
+        raise ValueError('scan lacks independent localization evidence; phase is not unique')
     if offset not in fitted['best']:
         raise ValueError('reviewed offset is not a minimum for this scan')
     record = dict(id=key,scan=scan,dial=dial.key,offset=offset,operator=operator,ambiguity=fitted['best'],

@@ -61,6 +61,10 @@ class Shop:
         records = result['exposures']
         if len(records)!=1 or records[0]['frame']!=tape['input']['frame']:
             raise ValueError('tape exposure does not match booked frame')
+        if result['incidents']:
+            raise ValueError('tape crossed a protected tick with the monitoring light on')
+        if not result['final']['light']:
+            raise ValueError('tape left the monitoring light off before the exposure')
         for row in records:
             shot['history'].append(row | dict(tape=name,digest=digest))
         shot['pose'] = result['final']
